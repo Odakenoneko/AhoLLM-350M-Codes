@@ -1,0 +1,55 @@
+diff --git a/conversion/__init__.py b/conversion/__init__.py
+index 879efb2..776772d 100644
+--- a/conversion/__init__.py
++++ b/conversion/__init__.py
+@@ -287,6 +287,7 @@ TEXT_MODEL_MAP: dict[str, str] = {
+     "Qwen2_5_VLForConditionalGeneration": "qwenvl",
+     "Qwen3ASRForConditionalGeneration": "qwen3vl",
+     "Qwen3ForCausalLM": "qwen",
++    "AhoLLMForCausalLM": "qwen",
+     "Qwen3Model": "qwen",
+     "Qwen3MoeForCausalLM": "qwen",
+     "Qwen3NextForCausalLM": "qwen",
+diff --git a/conversion/qwen.py b/conversion/qwen.py
+index 02e4cb3..f5198fd 100644
+--- a/conversion/qwen.py
++++ b/conversion/qwen.py
+@@ -1207,3 +1207,14 @@ class DSparkModel(DFlashModel):
+                 raise ValueError("d2t contains duplicate target ids")
+             logger.info(f"{'d2t,':<30} --> I64, shape = {{{data.size}}}")
+             self.gguf_writer.add_tensor("d2t", data, raw_dtype=gguf.GGMLQuantizationType.I64)
++
++
++@ModelBase.register("AhoLLMForCausalLM")
++class AhoLLMModel(Qwen3Model):
++    """AhoLLM-350M: Qwen3互換テンソル。RoPEは先頭16次元のみ (dimension_count=16)。"""
++
++    model_arch = gguf.MODEL_ARCH.QWEN3
++
++    def set_gguf_parameters(self):
++        super().set_gguf_parameters()
++        self.gguf_writer.add_rope_dimension_count(16)
+diff --git a/src/models/qwen3.cpp b/src/models/qwen3.cpp
+index 5059166..4082260 100644
+--- a/src/models/qwen3.cpp
++++ b/src/models/qwen3.cpp
+@@ -68,7 +68,7 @@ ggml_tensor * llama_model_qwen3::graph::build_backbone() {
+     const int64_t n_embd_head = hparams.n_embd_head_v();
+ 
+     GGML_ASSERT(n_embd_head == hparams.n_embd_head_k());
+-    GGML_ASSERT(n_embd_head == n_rot);
++    GGML_ASSERT(n_rot <= n_embd_head); // AhoLLM: partial RoPE
+ 
+     ggml_tensor * cur;
+     ggml_tensor * inpL;
+@@ -124,8 +124,8 @@ ggml_tensor * llama_model_qwen3::graph::build_backbone() {
+         ggml_tensor * ffn_inp = ggml_add(ctx0, cur, inpSA);
+         cb(ffn_inp, "ffn_inp", il);
+ 
+-        // feed-forward network
+-        cur = build_norm(ffn_inp,
++        // feed-forward network (AhoLLM parallel residual: input is pre-attention hidden)
++        cur = build_norm(inpSA,
+                 model.layers[il].ffn_norm, NULL,
+                 LLM_NORM_RMS, il);
+         cb(cur, "ffn_norm", il);

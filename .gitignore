@@ -1,0 +1,16 @@
+# data and artifacts (never commit)
+data/
+out/
+logs/
+scripts/archive/
+*.safetensors
+*.pth
+*.gguf
+*.parquet
+tokenizer/*.model
+tokenizer/*.vocab
+tokenizer/**/*.model
+tokenizer/**/*.vocab
+__pycache__/
+*.pyc
+.env
