@@ -3,7 +3,7 @@
 設計書: `../350M_ja_llm_scratch_design.md` / データ計画: `../350M_ja_llm_dataset_examples.md`
 作業ルート: `<workspace>`
 
-> 📋 **レポートは1日1ファイル・命名は `YYYY-MM-DD_day<N>_report.md`**（N=−1,0,1…）。最新 = [`reports/2026-12-08_day6_report.md`](reports/2026-12-08_day6_report.md)（Day 6：HFへアップロード完了・非公開テスト通過）
+> 📋 **レポートは1日1ファイル・命名は `YYYY-MM-DD_day<N>_report.md`**（N=−1,0,1…）。最新 = Day 6レポート（HFへアップロード完了・非公開テスト通過。内部記録のため本リポジトリには含めない）
 > 過去: [Day 5](reports/2026-12-07_day5_report.md)（partial RoPEカスタム実装・GGUF化・ライセンス棚卸し） / [Day 2](reports/2026-12-04_day2_report.md)（本走完了・SFT・v1.0書き出し） / [Day 1](reports/2026-12-03_day1_report.md)（T1/T2判定＝T2採用・効率ベンチ・DataTrove） / [Day 0](reports/2026-12-02_day0_report.md)（2GPU復活・パイロット・250W制限） / [Day −1](reports/2026-12-01_day-1_report.md)（DL・トークナイザ・落とし穴#1〜14）
 
 ---
