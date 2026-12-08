@@ -1,0 +1,6 @@
+# 改行を固定する（.sh を CRLF にすると WSL bash で壊れるため）
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.gguf binary
+*.safetensors binary
