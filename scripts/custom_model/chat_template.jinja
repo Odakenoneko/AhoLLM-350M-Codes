@@ -1,5 +1,5 @@
-{% for message in messages %}{% if message.role == 'user' %}### ユーザー:
+{% for message in messages %}{% if message.role == 'system' %}{{ message.content }}
+{% elif message.role == 'user' %}### ユーザー:
 {{ message.content }}
 ### アシスタント:
-{% elif message.role == 'assistant' %}{{ message.content }}{% if not loop.last %}
-{% endif %}{% endif %}{% endfor %}
+{% elif message.role == 'assistant' %}{{ message.content }}{% if not loop.last %}{{ "\n" }}{% endif %}{% endif %}{% endfor %}

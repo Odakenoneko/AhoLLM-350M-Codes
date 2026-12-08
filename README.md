@@ -2,7 +2,7 @@
 
 A 350M-class Japanese language model trained from scratch (3.0B pretraining tokens + SFT on Japanese instructions). Weights and GGUF files are on the Hub: **[oneko2222/AhoLLM-350M-v1.0](https://huggingface.co/oneko2222/AhoLLM-350M-v1.0)**
 
-- パラメータ数: 377,553,856（埋め込みとlm_headを別テンソルで保持。学習時はtieされ設計呼称は350M級）
+- パラメータ数: 377,553,856（`tie_word_embeddings=false` で学習・保存。設計呼称は350M級）
 - 事前学習: 3.0Bトークン（最終val loss 3.098 nats/token、bpb 0.9888）
 - SFT: `llm-jp/magpie-sft-v1.0` 125,749件・1エポック（val loss 2.0215）
 - ライセンス: Apache-2.0（帰属表示は [`NOTICE.md`](NOTICE.md)）

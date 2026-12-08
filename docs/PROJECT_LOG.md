@@ -1,7 +1,7 @@
 # 350M 日本語LLM — 実行プロジェクト
 
 設計書: `../350M_ja_llm_scratch_design.md` / データ計画: `../350M_ja_llm_dataset_examples.md`
-作業ルート: `<workspace>`（WSL2からは `<workspace>`）
+作業ルート: `<workspace>`
 
 > 📋 **レポートは1日1ファイル・命名は `YYYY-MM-DD_day<N>_report.md`**（N=−1,0,1…）。最新 = [`reports/2026-12-08_day6_report.md`](reports/2026-12-08_day6_report.md)（Day 6：HFへアップロード完了・非公開テスト通過）
 > 過去: [Day 5](reports/2026-12-07_day5_report.md)（partial RoPEカスタム実装・GGUF化・ライセンス棚卸し） / [Day 2](reports/2026-12-04_day2_report.md)（本走完了・SFT・v1.0書き出し） / [Day 1](reports/2026-12-03_day1_report.md)（T1/T2判定＝T2採用・効率ベンチ・DataTrove） / [Day 0](reports/2026-12-02_day0_report.md)（2GPU復活・パイロット・250W制限） / [Day −1](reports/2026-12-01_day-1_report.md)（DL・トークナイザ・落とし穴#1〜14）
@@ -27,7 +27,7 @@
 - **学習時（Day 0 パイロット〜）**: ローカルLLMを停止してGPUを解放する（2026-12-01夜に実施済み・Studioも終了）。
 - **Day-0必須ゲート（更新）**: ① ローカルAI/Studio停止（済） → ② **SLI無効化済み（2026-12-02）** → ③ `wsl --shutdown` → ④ `bash scripts/env_check.sh` で **GPU×2 + torch×2 が全PASS** してからパイロットへ（**達成済み**）。
   - 原因は driver 621.x + NVLinkリンク構成の既知リグレッション。再起動・`wsl --update`・管理者権限の`nvidia-smi -r`では直らず、コントロールパネルの「SLIの無効化」で即復活（Day 0レポート）。
-  - **CUDA順が入れ替わった**: `cuda:0`=PCI 03:00.0(UUID `e740f53f…`, 旧・不可視)、`cuda:1`=PCI 04:00.0(`ab1655c6…`, 旧・可視)。ordinalで決め打ちせず `gpu_identity.py` で確認。
+  - **CUDA順が入れ替わった**: `cuda:0`=PCI 03:00.0（GPU-A、旧・不可視）、`cuda:1`=PCI 04:00.0（GPU-B、旧・可視）。ordinalで決め打ちせず `gpu_identity.py` で確認。
   - `env_check.sh` はシステム`python3`を見るバグを修正し、venvのtorchを参照するよう修正済み。
 
 ### その他のブロッカー
@@ -161,7 +161,7 @@ wsl.exe -- bash 'project/scripts/chat.sh' sft_main
 ## ディレクトリ構成
 
 ```
-New AI用/
+<workdir>/
 ├─ project/            ← 本READMEのある作業ルート
 │  ├─ configs/         モデル・学習設定（model_350m.yaml）
 │  ├─ scripts/         env_check.sh / 01_download_data.sh など
